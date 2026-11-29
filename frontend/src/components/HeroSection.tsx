@@ -28,6 +28,7 @@ export function HeroSection({ profile, resume, socials }: HeroProps) {
   );
 
   const [roleIndex, setRoleIndex] = useState(0);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -35,6 +36,30 @@ export function HeroSection({ profile, resume, socials }: HeroProps) {
     }, 2800);
     return () => clearInterval(interval);
   }, [roles.length]);
+
+  const handleDownloadCV = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!resume?.fileUrl) return;
+    e.preventDefault();
+    setDownloading(true);
+    try {
+      const response = await fetch(resume.fileUrl);
+      const blob = await response.blob();
+      const pdfBlob = new Blob([blob], { type: 'application/pdf' });
+      const blobUrl = window.URL.createObjectURL(pdfBlob);
+
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = 'Rana_Muhammad_Ali_CV.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(resume.fileUrl, '_blank', 'noopener,noreferrer');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <section className="relative overflow-hidden border-b border-slate-200/70 py-20 dark:border-slate-800/70 sm:py-28">
@@ -113,12 +138,11 @@ export function HeroSection({ profile, resume, socials }: HeroProps) {
             {resume?.fileUrl && (
               <a
                 href={resume.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={handleDownloadCV}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
               >
                 <Download className="h-4 w-4" />
-                Download CV
+                {downloading ? 'Downloading CV...' : 'Download CV'}
               </a>
             )}
           </div>
