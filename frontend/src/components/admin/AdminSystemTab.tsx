@@ -5,18 +5,18 @@ import { SiteSettings, ActivityLogItem } from '@portfolio/shared';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { Download, Upload, Save, History } from 'lucide-react';
 
-const DEFAULT_VISIBILITY = {
-  hero: true,
-  about: true,
-  skills: true,
-  projects: true,
-  education: true,
-  certifications: true,
-  experience: true,
-  contact: true,
+type DefaultVisibilityShape = {
+  hero: boolean;
+  about: boolean;
+  skills: boolean;
+  projects: boolean;
+  education: boolean;
+  certifications: boolean;
+  experience: boolean;
+  contact: boolean;
 };
 
-type SectionKey = keyof typeof DEFAULT_VISIBILITY;
+type SectionKey = keyof DefaultVisibilityShape;
 const SECTION_KEYS: SectionKey[] = [
   'hero',
   'about',

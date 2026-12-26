@@ -5,7 +5,7 @@ import { ProjectItem } from '@portfolio/shared';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import { Plus, Trash2, RotateCcw, Upload, Eye, EyeOff, Star, Edit3 } from 'lucide-react';
 
-const CATEGORIES = ['Mobile', 'Web', 'Full-Stack', 'Backend', 'AI/ML', 'Hardware/IoT'];
+const CATEGORIES = ['Mobile', 'Web', 'Full-Stack', 'Backend'];
 
 export function AdminProjectsTab({
   projects,
@@ -25,6 +25,7 @@ export function AdminProjectsTab({
   const [category, setCategory] = useState('Full-Stack');
   const [summary, setSummary] = useState('');
   const [description, setDescription] = useState('');
+  const [projectDate, setProjectDate] = useState('');
   const [technologies, setTechnologies] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
   const [liveUrl, setLiveUrl] = useState('');
@@ -37,6 +38,7 @@ export function AdminProjectsTab({
     setCategory('Full-Stack');
     setSummary('');
     setDescription('');
+    setProjectDate('');
     setTechnologies('');
     setGithubUrl('');
     setLiveUrl('');
@@ -50,6 +52,7 @@ export function AdminProjectsTab({
     setCategory(p.category);
     setSummary(p.summary);
     setDescription(p.description);
+    setProjectDate(p.projectDate ?? '');
     setTechnologies(p.technologies.join(', '));
     setGithubUrl(p.githubUrl || '');
     setLiveUrl(p.liveUrl || '');
@@ -59,6 +62,20 @@ export function AdminProjectsTab({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const date = projectDate.trim();
+    if (date.length < 4 || date.length > 30) {
+      notify('Enter a project date (4-30 characters), e.g. December 2026.', true);
+      return;
+    }
+    if (!CATEGORIES.includes(category)) {
+      notify('Select a supported project category.', true);
+      return;
+    }
+    const techList = technologies.split(',').map((t) => t.trim()).filter(Boolean);
+    if (techList.length < 1 || techList.length > 20 || techList.some((t) => t.length > 40)) {
+      notify('Enter 1-20 technologies, each no longer than 40 characters.', true);
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -66,7 +83,8 @@ export function AdminProjectsTab({
         category,
         summary,
         description,
-        technologies: technologies.split(',').map((t) => t.trim()).filter(Boolean),
+        technologies: techList,
+        projectDate: date,
         githubUrl: githubUrl || null,
         liveUrl: liveUrl || null,
         isFeatured,
@@ -172,6 +190,8 @@ export function AdminProjectsTab({
         <div className="grid gap-4 sm:grid-cols-2">
           <input
             required
+            minLength={2}
+            maxLength={120}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Project Title (e.g., Driver Fatigue Warning System)"
@@ -192,6 +212,8 @@ export function AdminProjectsTab({
 
         <input
           required
+          minLength={10}
+          maxLength={300}
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           placeholder="Short 1-2 line summary for project card..."
@@ -200,12 +222,34 @@ export function AdminProjectsTab({
 
         <textarea
           required
+          minLength={20}
+          maxLength={10000}
           rows={4}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Detailed case study & architecture description (Markdown supported)..."
           className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
         />
+
+        <div>
+          <label htmlFor="project-date" className="mb-1.5 block text-sm font-medium text-slate-300">
+            Project date <span className="text-indigo-300">*</span>
+          </label>
+          <input
+            id="project-date"
+            required
+            minLength={4}
+            maxLength={30}
+            value={projectDate}
+            onChange={(e) => setProjectDate(e.target.value)}
+            placeholder="e.g., December 2026"
+            aria-describedby="project-date-help"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white sm:max-w-sm"
+          />
+          <p id="project-date-help" className="mt-1.5 text-xs text-slate-400">
+            Enter the project date or period as it should appear in the portfolio.
+          </p>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <input
@@ -244,7 +288,7 @@ export function AdminProjectsTab({
               onChange={(e) => setStatus(e.target.value as 'published' | 'draft')}
               className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
             >
-              <option value="published">Published (Live)</option>
+              <option value="published">Published (Portfolio)</option>
               <option value="draft">Draft (Hidden)</option>
             </select>
           </div>

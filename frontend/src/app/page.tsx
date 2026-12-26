@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { SkillItem } from '@portfolio/shared';
 import { fetchPortfolioBundle } from '@/lib/api';
 import { Navbar } from '@/components/Navbar';
@@ -10,6 +11,34 @@ import { AnalyticsTracker } from '@/components/AnalyticsTracker';
 import { GraduationCap, Award, Briefcase, Code2, Target, Wrench } from 'lucide-react';
 
 export const revalidate = 60;
+
+const socialTitle = 'Rana Muhammad Ali | Software Engineer & Full-Stack / Flutter Developer';
+const socialDescription =
+  'Developer portfolio showcasing full-stack web applications, Flutter projects and practical software engineering work.';
+const socialImage = 'https://rana-ali-portfolio.vercel.app/portfolio-social-preview.png';
+
+export const metadata: Metadata = {
+  openGraph: {
+    type: 'website',
+    url: 'https://rana-ali-portfolio.vercel.app/',
+    title: socialTitle,
+    description: socialDescription,
+    images: [
+      {
+        url: socialImage,
+        width: 1200,
+        height: 630,
+        alt: 'Rana Muhammad Ali developer portfolio website',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: socialTitle,
+    description: socialDescription,
+    images: [socialImage],
+  },
+};
 
 export default async function HomePage() {
   const {
